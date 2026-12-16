@@ -21,20 +21,25 @@ p{margin:0;color:#a9c6df;max-width:22em}
 <script>
 // The email's Message-ID comes after the # in the address, which a browser never sends to the website.
 // Nothing is stored or sent. Only a plain Message-ID is accepted, and only a message: link is ever opened.
-(function () {
-  var id = "";
+function openMail() {
+  var go = document.getElementById("go"), note = document.getElementById("note"), id = "";
+  go.hidden = true;
+  go.removeAttribute("href");
+  note.textContent = "This page opens one email in the Mail app.";
   try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
   if (!/^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~.\-]{1,400}@[A-Za-z0-9.\-_]{1,200}$/.test(id)) {
-    if (location.hash) document.getElementById("note").textContent = "This link has no email in it.";
+    if (location.hash) note.textContent = "This link has no email in it.";
     return;
   }
   var url = "message://%3C" + encodeURIComponent(id).replace(/%40/g, "@") + "%3E";
-  var go = document.getElementById("go");
   go.href = url;
   go.hidden = false;
-  document.getElementById("note").textContent = "If Mail doesn't open by itself, tap the button. You can close this tab afterwards.";
+  note.textContent = "If Mail doesn't open by itself, tap the button. You can close this tab afterwards.";
   location.href = url;
-})();
+}
+// A browser that reuses an open tab changes only the part after the # and does not load the page again.
+window.addEventListener("hashchange", openMail);
+openMail();
 </script>
 </body>
 </html>
